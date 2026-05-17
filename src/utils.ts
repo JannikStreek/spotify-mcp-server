@@ -390,18 +390,18 @@ export async function authorizeSpotify(): Promise<void> {
       }
     });
 
-    server.listen(Number.parseInt(port), '127.0.0.1', () => {
+    // Bind 0.0.0.0 so container port-forwarding (e.g. docker -p 8888:8888) reaches the callback;
+    // the redirect URI sent to Spotify still resolves to 127.0.0.1 in the user's browser.
+    server.listen(Number.parseInt(port), '0.0.0.0', () => {
       console.log(
         `Listening for Spotify authentication callback on port ${port}`,
       );
-      console.log('Opening browser for authorization...');
+      console.log('\nAuthorize at this URL:');
+      console.log(authorizationUrl);
+      console.log();
 
-      open(authorizationUrl).catch((_error: Error) => {
-        console.log(
-          'Failed to open browser automatically. Please visit this URL to authorize:',
-        );
-        console.log(authorizationUrl);
-      });
+      // Attempt auto-open for local dev; in headless/container envs this silently no-ops.
+      open(authorizationUrl).catch(() => {});
     });
 
     server.on('error', (error) => {
